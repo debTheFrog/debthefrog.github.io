@@ -45,10 +45,51 @@
     outline-offset: 3px;
   }
 
+  /* ---------- Interruptor de idioma (PT / EN) ---------- */
+  .barra-idioma {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 16px 24px 0;
+  }
+  .idioma {
+    position: relative;
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--borda-capa);
+    border-radius: 999px;
+    background: var(--cartao);
+    cursor: pointer;
+    font: 600 13px/1 var(--sans);
+  }
+  /* A "bolinha" que desliza para baixo da língua escolhida */
+  .idioma::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 40px;
+    height: calc(100% - 6px);
+    border-radius: 999px;
+    background: var(--destaque);
+    transition: transform 0.2s ease;
+  }
+  .idioma[aria-checked="true"]::before { transform: translateX(40px); }
+  .idioma-op {
+    position: relative;
+    width: 40px;
+    padding: 6px 0;
+    text-align: center;
+    color: var(--suave);
+    transition: color 0.2s ease;
+  }
+  .idioma[aria-checked="false"] .idioma-op:first-child,
+  .idioma[aria-checked="true"] .idioma-op:last-child { color: #FFFFFF; }
+  .idioma:hover { border-color: var(--borda-capa-forte); }
+
   .layout {
     max-width: 1240px;
     margin: 0 auto;
-    padding: 28px 24px 64px;
+    padding: 16px 24px 64px;
     display: grid;
     grid-template-columns: 380px minmax(0, 1fr);
     gap: 32px;
@@ -70,6 +111,7 @@
     object-fit: cover;
     display: block;
     background: #DDE3F7;
+    margin-left: -8=px;
   }
   .foto-reserva {
     width: 112px;
@@ -402,7 +444,8 @@
     .lista-projetos { margin-top: 40px; }
   }
   @media (max-width: 640px) {
-    .layout { padding: 16px 16px 48px; gap: 28px; }
+    .barra-idioma { padding: 12px 16px 0; }
+    .layout { padding: 12px 16px 48px; gap: 28px; }
     .perfil { padding: 22px; }
     .projetos { grid-template-columns: minmax(0, 1fr); }
     .curso { padding: 20px 20px 12px; }
@@ -420,24 +463,37 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .capa, .saiba-mais { transition: none; }
+    .capa, .saiba-mais, .idioma::before, .idioma-op { transition: none; }
     .capa:hover, .capa:focus-visible { transform: none; }
     .modal[open], .modal[open]::backdrop { animation: none; }
   }
 </style>
 </head>
 <body>
+
+<!-- ===================== Interruptor de idioma ===================== -->
+<!-- O texto em português fica no próprio HTML; a versão em inglês fica no
+     atributo data-en de cada elemento (data-en-label e data-en-alt para o
+     aria-label e o alt). O script no fim da página faz a troca. -->
+<div class="barra-idioma">
+  <button type="button" class="idioma" id="idioma" role="switch" aria-checked="false"
+          aria-label="English" title="Português / English">
+    <span class="idioma-op" aria-hidden="true">PT</span>
+    <span class="idioma-op" aria-hidden="true">EN</span>
+  </button>
+</div>
+
 <div class="layout">
 
   <!-- ===================== Cartão de perfil ===================== -->
-  <aside class="perfil" aria-label="Perfil">
+  <aside class="perfil" aria-label="Perfil" data-en-label="Profile">
     <img class="foto" src="foto.jpg" alt="Foto de Gabriel Brasil"
          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
     <div class="foto-reserva" aria-hidden="true">G</div>
 
     <h1>Gabriel Brasil</h1>
-    <p class="cargo">Estudante de Matemática na Unicamp</p>
-    <p class="local">Paulínia, SP, Brasil</p>
+    <p class="cargo" data-en="Mathematics student at Unicamp">Estudante de Matemática na Unicamp</p>
+    <p class="local" data-en="Paulínia, SP, Brazil">Paulínia, SP, Brasil</p>
 
     <ul class="redes">
       <li>
@@ -453,14 +509,14 @@
       <li><a class="botao-email" href="mailto:gabriel.trabalho.estat@gmail.com">gabriel.trabalho.estat@gmail.com</a></li>
     </ul>
 
-    <h2 class="rotulo">Sobre</h2>
-    <p class="sobre">
+    <h2 class="rotulo" data-en="About">Sobre</h2>
+    <p class="sobre" data-en="Mathematics student at Unicamp focused on Statistics and data analysis. I use R to clean, analyze and visualize quantitative and text data, turning public and research data into clear results for people who need to make decisions. I am pursuing a Mathematics teaching degree (Licenciatura) at Unicamp (2024–2029), with an emphasis on Social Statistics, programming for data analysis and Public Policy.">
 Estudante de Matemática na Unicamp com foco em Estatística e análise de dados. Uso R para tratar, analisar e visualizar dados quantitativos e textuais, transformando dados públicos e de pesquisa em resultados claros para quem precisa tomar decisões.
 
 Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estatística Social, programação para análise de dados e Políticas Públicas.
     </p>
 
-    <h2 class="rotulo">Habilidades</h2>
+    <h2 class="rotulo" data-en="Skills">Habilidades</h2>
     <ul class="chips">
       <li>R</li>
       <li>SQL</li>
@@ -468,12 +524,12 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
       <li>Quarto</li>
       <li>Git</li>
       <li>Excel</li>
-      <li>Inferência estatística</li>
+      <li data-en="Statistical inference">Inferência estatística</li>
       <li>Bootstrap</li>
-      <li>Dados espaciais</li>
+      <li data-en="Spatial data">Dados espaciais</li>
     </ul>
 
-    <a class="cv" href="cv.pdf">Baixar currículo (PDF)</a>
+    <a class="cv" href="cv.pdf" data-en="Download résumé (PDF, in Portuguese)">Baixar currículo (PDF)</a>
   </aside>
 
   <!-- ===================== Coluna principal ===================== -->
@@ -481,38 +537,40 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
 
     <!-- ===================== Formação ===================== -->
     <section class="formacao" aria-labelledby="formacao-titulo">
-      <h2 class="rotulo" id="formacao-titulo">Formação</h2>
+      <h2 class="rotulo" id="formacao-titulo" data-en="Education">Formação</h2>
 
       <article class="curso">
-        <h3>Universidade Estadual de Campinas (Unicamp)</h3>
-        <p class="grau">Licenciatura em Matemática</p>
+        <h3 data-en="University of Campinas (Unicamp)">Universidade Estadual de Campinas (Unicamp)</h3>
+        <p class="grau" data-en="Mathematics teaching degree (Licenciatura)">Licenciatura em Matemática</p>
         <p class="datas">2024 – 2029</p>
         <ul>
-          <li>Universidade pública do Estado de São Paulo, entre as principais instituições de ensino e pesquisa do país.</li>
-          <li><strong>Atividades:</strong> monitor de R; aulas particulares de R, Cálculo, Álgebra Linear, Estatística, Geometria Analítica e Probabilidade; iniciação científica (PIBIC/CNPq) desde 2025 e diversas participações na gestão organizadora de eventos acadêmicos</li>
-          <li><strong>Disciplinas relevantes:</strong> Cálculos, Geometria Analítica, Álgebra Linear, Probabilidade, Estatística Avançada, Matemática Financeira e Políticas Públicas.</li>
+          <li data-en="Public university in the State of São Paulo, among the leading teaching and research institutions in Brazil.">Universidade pública do Estado de São Paulo, entre as principais instituições de ensino e pesquisa do país.</li>
+          <li data-en="<strong>Activities:</strong> R teaching assistant; private tutoring in R, Calculus, Linear Algebra, Statistics, Analytic Geometry and Probability; undergraduate research (PIBIC/CNPq) since 2025; several roles on the organizing committees of academic events"><strong>Atividades:</strong> monitor de R; aulas particulares de R, Cálculo, Álgebra Linear, Estatística, Geometria Analítica e Probabilidade; iniciação científica (PIBIC/CNPq) desde 2025 e diversas participações na gestão organizadora de eventos acadêmicos</li>
+          <li data-en="<strong>Relevant courses:</strong> Calculus, Analytic Geometry, Linear Algebra, Probability, Advanced Statistics, Financial Mathematics and Public Policy."><strong>Disciplinas relevantes:</strong> Cálculos, Geometria Analítica, Álgebra Linear, Probabilidade, Estatística Avançada, Matemática Financeira e Políticas Públicas.</li>
         </ul>
       </article>
     </section>
 
     <section class="lista-projetos" aria-labelledby="projetos-titulo">
-      <h2 class="rotulo" id="projetos-titulo">Projetos</h2>
+      <h2 class="rotulo" id="projetos-titulo" data-en="Projects">Projetos</h2>
       <div class="projetos">
 
         <!-- Projeto 1: Chicago (abre a janela #janela-chicago) -->
         <button type="button" class="capa" data-abrir="janela-chicago" aria-haspopup="dialog"
-                aria-label="Inspeções sanitárias em Chicago: saiba mais">
+                aria-label="Inspeções sanitárias em Chicago: saiba mais"
+                data-en-label="Food inspections in Chicago: learn more">
           <img src="img/mapa_reprovacao.png" alt="" width="1100" height="1100">
-          <span class="saiba-mais" aria-hidden="true"><span>Saiba mais</span></span>
+          <span class="saiba-mais" aria-hidden="true"><span data-en="Learn more">Saiba mais</span></span>
         </button>
 
         <!-- Projeto 2: pesquisa (abre a janela #janela-pesquisa).
              Enquanto não existir img/pesquisa.png, a capa mostra o título. -->
         <button type="button" class="capa" data-abrir="janela-pesquisa" aria-haspopup="dialog"
-                aria-label="Pobreza multidimensional no ProFIS: saiba mais">
+                aria-label="Pobreza multidimensional no ProFIS: saiba mais"
+                data-en-label="Multidimensional poverty in ProFIS: learn more">
           <img class="capa-inteira" src="img/pesquisa.jpg" alt="" width="593" height="335"
                onerror="this.replaceWith(Object.assign(document.createElement('span'), {className: 'capa-texto', textContent: 'Pobreza multidimensional no ProFIS'}));">
-          <span class="saiba-mais" aria-hidden="true"><span>Saiba mais</span></span>
+          <span class="saiba-mais" aria-hidden="true"><span data-en="Learn more">Saiba mais</span></span>
         </button>
 
       </div>
@@ -526,15 +584,16 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
 <dialog class="modal" id="janela-chicago" aria-labelledby="janela-chicago-titulo">
   <div class="modal-caixa">
     <header class="modal-topo">
-      <h2 id="janela-chicago-titulo">Inspeções sanitárias em Chicago</h2>
-      <button type="button" class="fechar-x" data-fechar aria-label="Fechar">&times;</button>
+      <h2 id="janela-chicago-titulo" data-en="Food inspections in Chicago">Inspeções sanitárias em Chicago</h2>
+      <button type="button" class="fechar-x" data-fechar aria-label="Fechar" data-en-label="Close">&times;</button>
     </header>
 
     <div class="modal-corpo">
       <img class="modal-imagem" src="img/mapa_reprovacao.png" width="1100" height="1100"
-           alt="Mapa das community areas de Chicago colorido pela taxa de reprovação suavizada, de 12,2% em O'Hare a 37,4% em Auburn Gresham.">
+           alt="Mapa das community areas de Chicago colorido pela taxa de reprovação suavizada, de 12,2% em O'Hare a 37,4% em Auburn Gresham."
+           data-en-alt="Map of Chicago's community areas colored by the smoothed failure rate, from 12.2% in O'Hare to 37.4% in Auburn Gresham.">
 
-      <ul class="chips" aria-label="Ferramentas">
+      <ul class="chips" aria-label="Ferramentas" data-en-label="Tools">
         <li>R</li>
         <li>SQL</li>
         <li>DuckDB</li>
@@ -543,12 +602,12 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
         <li>Git</li>
       </ul>
 
-      <p>
+      <p data-en="Almost one in four routine food inspections in Chicago ends in a fail. I wanted to understand where this happens most and what matters more for the outcome: the neighborhood or the type of establishment.">
         Quase uma em cada quatro inspeções sanitárias de rotina em Chicago
         termina em reprovação. Quis entender onde isso acontece mais e o que
         pesa mais no resultado: o bairro ou o tipo de estabelecimento.
       </p>
-      <p>
+      <p data-en="I analyzed 59,760 routine inspections of 16,424 establishments (restaurants, grocery stores, bakeries, schools, daycares and others), from July 2018 to October 2026, using the city's open data. The R and SQL code downloads the latest version of the data, cleans it, builds a DuckDB database and produces a Quarto report with descriptive, operational and spatial analyses.">
         Analisei 59.760 inspeções de rotina em 16.424 estabelecimentos
         (restaurantes, mercados, padarias, escolas, creches e outros), de julho
         de 2018 a outubro de 2026, com os dados abertos da prefeitura. O código
@@ -556,31 +615,31 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
         um banco em DuckDB e gera um relatório em Quarto com as análises
         descritiva, operacional e espacial.
       </p>
-      <p>
+      <p data-en="I wrote the analysis rules before computing the first rate. A validation script checks the pipeline with 47 checks, and I tested that script by planting errors on purpose: each one was caught by the right rule.">
         Escrevi as regras da análise antes de calcular a primeira taxa. Um
         script de validação confere o pipeline com 47 verificações, e testei
         esse script plantando erros de propósito: cada um foi acusado pela
         regra certa.
       </p>
 
-      <h3>Números principais</h3>
+      <h3 data-en="Key numbers">Números principais</h3>
       <ul class="lista">
-        <li><strong>24,1%</strong> das inspeções de rotina reprovam (intervalo de confiança de 95%: 23,7% a 24,5%).</li>
-        <li><strong>De 12,2% a 37,4%</strong> é a faixa de reprovação entre os bairros no mapa suavizado, de O'Hare a Auburn Gresham. O bairro explica cerca de 5 vezes mais da variação do que o tipo de estabelecimento.</li>
-        <li><strong>32,6%</strong> das visitas motivadas por reclamação reprovam, 8,5 pontos percentuais acima da rotina.</li>
-        <li><strong>7 dias</strong> (mediana) até a nova visita depois de uma reprovação. Entre duas rotinas do mesmo estabelecimento, a mediana é de 391 dias: na prática, uma inspeção por ano.</li>
+        <li data-en="<strong>24.1%</strong> of routine inspections fail (95% confidence interval: 23.7% to 24.5%)."><strong>24,1%</strong> das inspeções de rotina reprovam (intervalo de confiança de 95%: 23,7% a 24,5%).</li>
+        <li data-en="<strong>From 12.2% to 37.4%</strong> is the range of failure rates across neighborhoods on the smoothed map, from O'Hare to Auburn Gresham. The neighborhood explains about 5 times more of the variation than the type of establishment."><strong>De 12,2% a 37,4%</strong> é a faixa de reprovação entre os bairros no mapa suavizado, de O'Hare a Auburn Gresham. O bairro explica cerca de 5 vezes mais da variação do que o tipo de estabelecimento.</li>
+        <li data-en="<strong>32.6%</strong> of complaint-driven visits fail, 8.5 percentage points above routine inspections."><strong>32,6%</strong> das visitas motivadas por reclamação reprovam, 8,5 pontos percentuais acima da rotina.</li>
+        <li data-en="<strong>7 days</strong> (median) until the follow-up visit after a fail. Between two routine inspections of the same establishment, the median is 391 days: in practice, one inspection a year."><strong>7 dias</strong> (mediana) até a nova visita depois de uma reprovação. Entre duas rotinas do mesmo estabelecimento, a mediana é de 391 dias: na prática, uma inspeção por ano.</li>
       </ul>
 
-      <h3>O que aprendi</h3>
+      <h3 data-en="What I learned">O que aprendi</h3>
       <ul class="lista">
-        <li>O efeito do bairro é real, mas pequeno: explica menos de 2% da variação entre inspeções. O mapa mostra onde se reprova mais, mas não serve para julgar um restaurante pelo bairro onde ele fica.</li>
-        <li>As regras precisam vir antes dos resultados. Só a forma de tratar a aprovação com condições (Pass w/ Conditions) já levava a taxa de 22,7% para 30,3%, com os mesmos dados.</li>
-        <li>Inspeções do mesmo restaurante não são independentes. Numa simulação, o intervalo de Wilson cobriu o valor verdadeiro só de 88% a 92% das vezes, em vez de 95%. O bootstrap por estabelecimento ficou entre 95% e 97%.</li>
-        <li>Nem toda mudança nos dados é mudança no mundo. A aprovação com condições caiu de 63,4% das rotinas no primeiro ano da série para 16,8% no último, junto com itens de procedimento e treinamento. Os dados sozinhos não dizem se os restaurantes melhoraram ou se os fiscais passaram a anotar de outro jeito.</li>
+        <li data-en="The neighborhood effect is real but small: it explains less than 2% of the variation between inspections. The map shows where failing is more common, but it can't be used to judge a restaurant by its neighborhood.">O efeito do bairro é real, mas pequeno: explica menos de 2% da variação entre inspeções. O mapa mostra onde se reprova mais, mas não serve para julgar um restaurante pelo bairro onde ele fica.</li>
+        <li data-en="Rules must come before results. How Pass w/ Conditions is classified, on its own, moved the rate from 22.7% to 30.3% with the same data.">As regras precisam vir antes dos resultados. Só a forma de tratar a aprovação com condições (Pass w/ Conditions) já levava a taxa de 22,7% para 30,3%, com os mesmos dados.</li>
+        <li data-en="Inspections of the same restaurant are not independent. In a simulation, the Wilson interval covered the true value only 88% to 92% of the time, instead of 95%. The establishment-level bootstrap stayed between 95% and 97%.">Inspeções do mesmo restaurante não são independentes. Numa simulação, o intervalo de Wilson cobriu o valor verdadeiro só de 88% a 92% das vezes, em vez de 95%. O bootstrap por estabelecimento ficou entre 95% e 97%.</li>
+        <li data-en="Not every change in the data is a change in the world. Pass w/ Conditions fell from 63.4% of routine inspections in the first year of the series to 16.8% in the last, along with procedure and training items. The data alone can't tell whether restaurants improved or inspectors started recording things differently.">Nem toda mudança nos dados é mudança no mundo. A aprovação com condições caiu de 63,4% das rotinas no primeiro ano da série para 16,8% no último, junto com itens de procedimento e treinamento. Os dados sozinhos não dizem se os restaurantes melhoraram ou se os fiscais passaram a anotar de outro jeito.</li>
       </ul>
 
-      <h3>Feito com</h3>
-      <p>
+      <h3 data-en="Built with">Feito com</h3>
+      <p data-en="R (dplyr, ggplot2, sf), SQL with DuckDB, Quarto, Git and renv. The numbers on this page use data up to 10/31/2026. The full report, with the analysis rules, is in the repository (in Portuguese).">
         R (dplyr, ggplot2, sf), SQL com DuckDB, Quarto, Git e renv. Os números
         desta página usam dados até 31/10/2026. O relatório completo, com as
         regras da análise, está no repositório.
@@ -588,9 +647,10 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
     </div>
 
     <footer class="modal-rodape">
-      <button type="button" class="botao secundario" data-fechar>Fechar</button>
+      <button type="button" class="botao secundario" data-fechar data-en="Close">Fechar</button>
       <a class="botao primario" href="https://github.com/debTheFrog/chicago-food-inspections"
-         target="_blank" rel="noopener" aria-label="Saiba mais: repositório no GitHub (abre em nova aba)">Saiba mais</a>
+         target="_blank" rel="noopener" aria-label="Saiba mais: repositório no GitHub (abre em nova aba)"
+         data-en-label="Learn more: GitHub repository (opens in a new tab)" data-en="Learn more">Saiba mais</a>
     </footer>
   </div>
 </dialog>
@@ -598,33 +658,34 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
 <dialog class="modal" id="janela-pesquisa" aria-labelledby="janela-pesquisa-titulo">
   <div class="modal-caixa">
     <header class="modal-topo">
-      <h2 id="janela-pesquisa-titulo">Pobreza multidimensional no ProFIS</h2>
-      <button type="button" class="fechar-x" data-fechar aria-label="Fechar">&times;</button>
+      <h2 id="janela-pesquisa-titulo" data-en="Multidimensional poverty in ProFIS">Pobreza multidimensional no ProFIS</h2>
+      <button type="button" class="fechar-x" data-fechar aria-label="Fechar" data-en-label="Close">&times;</button>
     </header>
 
     <div class="modal-corpo">
       <img class="modal-imagem" src="img/pesquisa.jpg" width="593" height="335"
            alt="Logo do ProFIS, Programa de Formação Interdisciplinar Superior da Unicamp."
+           data-en-alt="Logo of ProFIS, Unicamp's Interdisciplinary Higher Education Program."
            onerror="this.remove();">
 
-      <ul class="chips" aria-label="Ferramentas">
+      <ul class="chips" aria-label="Ferramentas" data-en-label="Tools">
         <li>R</li>
         <li>STM</li>
-        <li>Análise de texto</li>
+        <li data-en="Text analysis">Análise de texto</li>
       </ul>
 
-      <p>
+      <p data-en="Undergraduate research (PIBIC/CNPq) at Unicamp's School of Education since August 2025, advised by Prof. Ana Elisa Spaolonzi Queiroz Assis.">
         Iniciação científica (PIBIC/CNPq) na Faculdade de Educação da Unicamp,
         desde agosto de 2025, com orientação da Profa. Ana Elisa Spaolonzi
         Queiroz Assis.
       </p>
-      <p>
+      <p data-en="I study multidimensional poverty among ProFIS students who went on to Medicine. ProFIS is a general-education program at Unicamp for students who finished high school at public schools in Campinas; after completing it, students can enter an undergraduate program without the entrance exam.">
         Estudo a pobreza multidimensional entre estudantes do ProFIS que
         ingressaram em Medicina. O ProFIS é um curso de formação geral da
         Unicamp para quem fez o ensino médio em escola pública de Campinas; ao
         concluir, o aluno pode entrar na graduação sem vestibular.
       </p>
-      <p>
+      <p data-en="I am responsible for framing the research problem and analyzing the data. For the text analysis, I use structural topic models (STM) in R. The research is ongoing.">
         Sou responsável por modelar o problema de pesquisa e analisar os dados.
         Na análise de texto, uso modelos de tópicos estruturais (STM) em R. A
         pesquisa está em andamento.
@@ -632,9 +693,10 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
     </div>
 
     <footer class="modal-rodape">
-      <button type="button" class="botao secundario" data-fechar>Fechar</button>
+      <button type="button" class="botao secundario" data-fechar data-en="Close">Fechar</button>
       <a class="botao primario" href="projeto-pibic.pdf"
-         target="_blank" rel="noopener" aria-label="Saiba mais: projeto de pesquisa em PDF (abre em nova aba)">Saiba mais</a>
+         target="_blank" rel="noopener" aria-label="Saiba mais: projeto de pesquisa em PDF (abre em nova aba)"
+         data-en-label="Learn more: research project as a PDF, in Portuguese (opens in a new tab)" data-en="Learn more">Saiba mais</a>
     </footer>
   </div>
 </dialog>
@@ -659,6 +721,49 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
     janela.addEventListener('close', function () {
       document.body.classList.remove('modal-aberto');
     });
+  });
+
+  // ---- Idioma: português (o texto do HTML) ou inglês (atributos data-en) ----
+  var botaoIdioma = document.getElementById('idioma');
+  var traduziveis = document.querySelectorAll('[data-en], [data-en-label], [data-en-alt]');
+  var tituloPt = document.title;
+  var descricao = document.querySelector('meta[name="description"]');
+  var descricaoPt = descricao.content;
+
+  // Guarda o português de cada elemento antes da primeira troca
+  traduziveis.forEach(function (el) {
+    if (el.hasAttribute('data-en')) el.dataset.pt = el.innerHTML;
+    if (el.hasAttribute('data-en-label')) el.dataset.ptLabel = el.getAttribute('aria-label');
+    if (el.hasAttribute('data-en-alt')) el.dataset.ptAlt = el.getAttribute('alt');
+  });
+
+  function aplicarIdioma(idioma) {
+    var en = idioma === 'en';
+    document.documentElement.lang = en ? 'en' : 'pt-BR';
+    traduziveis.forEach(function (el) {
+      if (el.hasAttribute('data-en')) el.innerHTML = en ? el.dataset.en : el.dataset.pt;
+      if (el.hasAttribute('data-en-label')) el.setAttribute('aria-label', en ? el.dataset.enLabel : el.dataset.ptLabel);
+      if (el.hasAttribute('data-en-alt')) el.setAttribute('alt', en ? el.dataset.enAlt : el.dataset.ptAlt);
+    });
+    document.title = en ? 'Gabriel Brasil | Data analysis and statistics' : tituloPt;
+    descricao.content = en
+      ? 'Portfolio of Gabriel Brasil, Mathematics student at Unicamp focused on statistics and data analysis.'
+      : descricaoPt;
+    botaoIdioma.setAttribute('aria-checked', en ? 'true' : 'false');
+    botaoIdioma.setAttribute('aria-label', en ? 'Português' : 'English');
+  }
+
+  // Lembra a escolha entre visitas; sem escolha salva, segue a língua do navegador
+  function idiomaSalvo() {
+    try { return localStorage.getItem('idioma'); } catch (e) { return null; }
+  }
+  var inicial = idiomaSalvo() || ((navigator.language || 'pt').toLowerCase().indexOf('pt') === 0 ? 'pt' : 'en');
+  aplicarIdioma(inicial);
+
+  botaoIdioma.addEventListener('click', function () {
+    var novo = botaoIdioma.getAttribute('aria-checked') === 'true' ? 'pt' : 'en';
+    aplicarIdioma(novo);
+    try { localStorage.setItem('idioma', novo); } catch (e) {}
   });
 </script>
 </body>
