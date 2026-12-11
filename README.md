@@ -29,7 +29,7 @@ Este repositório contém o meu site de portfólio: um cartão de perfil, a form
 - [index.html](index.html): estrutura, textos em português e inglês, estilos (`<style>`) e script (`<script>` no fim)
 - [foto.jpg](foto.jpg): foto de perfil
 - [img/mapa_reprovacao.png](img/mapa_reprovacao.png): capa do projeto de Chicago, gerada pelo relatório do [projeto](https://github.com/debTheFrog/chicago-food-inspections)
-- [img/pesquisa.jpg](img/pesquisa.jpg): capa da iniciação científica
+- [img/pesquisa.png](img/pesquisa.png): capa da iniciação científica
 
 ### Documentos
 - [cv.pdf](cv.pdf) e [cv-en.pdf](cv-en.pdf): currículo em português e em inglês, gerados a partir do Overleaf
