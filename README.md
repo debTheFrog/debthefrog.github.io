@@ -75,24 +75,3 @@ Para conferir a versão em inglês, clique no interruptor **EN**. O site guarda 
 localStorage.removeItem('idioma')
 ```
 
-## Problemas comuns
-
-#### Push recusado (`rejected`, `fetch first`)
-- Causa: a automação fez um commit do currículo depois do último Pull.
-- Solução: Pull no RStudio e Push de novo.
-
-#### Action vermelha com `no git access`
-- Causa: a conta dona do projeto no Overleaf está sem o plano da Unicamp, ou o projeto é de outra conta.
-- Solução: vincular o e-mail `@unicamp.br` em Account Settings, sair e entrar de novo no Overleaf e rodar Run workflow.
-
-#### Action vermelha com `Não achei um único arquivo principal`
-- Causa: há mais de um `.tex` com `\documentclass` e o arquivo em inglês não se chama `cv-en.tex`.
-- Solução: renomear o arquivo para `cv-en.tex` ou preencher `ARQUIVO_PRINCIPAL` no topo do [curriculo.yml](.github/workflows/curriculo.yml).
-
-#### O currículo parou de atualizar sozinho
-- Causa: o GitHub desliga as execuções agendadas de repositórios públicos depois de 60 dias sem atividade.
-- Solução: reativar o workflow na aba Actions.
-
-#### O site não mudou depois do push
-- Causa: a publicação ainda está rodando, ou o navegador guardou a versão antiga.
-- Solução: conferir o "pages build and deployment" na aba Actions e recarregar com Ctrl+F5.
