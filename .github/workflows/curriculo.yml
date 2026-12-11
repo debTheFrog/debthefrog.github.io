@@ -1,9 +1,12 @@
-# Atualiza o cv.pdf do site a partir do projeto do currículo no Overleaf.
+# Atualiza os currículos do site a partir do projeto do currículo no Overleaf.
 #
 # De hora em hora, confere se o projeto no Overleaf mudou. Se mudou, baixa os
-# arquivos .tex pelo Git do Overleaf, compila o PDF com pdfLaTeX (o mesmo
-# compilador usado no Overleaf), troca o cv.pdf e faz o commit. O GitHub Pages
-# publica o site em seguida.
+# arquivos .tex pelo Git do Overleaf, compila os PDFs com pdfLaTeX (o mesmo
+# compilador usado no Overleaf), troca o cv.pdf (português) e o cv-en.pdf
+# (inglês) e faz o commit. O GitHub Pages publica o site em seguida.
+#
+# A versão em inglês fica no mesmo projeto do Overleaf, no arquivo definido em
+# ARQUIVO_EN. Enquanto esse arquivo não existir, só o português é compilado.
 #
 # Precisa do secret OVERLEAF_TOKEN (token de Git do Overleaf), cadastrado em
 # Settings > Secrets and variables > Actions.
@@ -13,10 +16,10 @@ name: Atualiza o currículo
 on:
   schedule:
     - cron: "17 * * * *"   # de hora em hora, no minuto 17
-  workflow_dispatch:        # botão "Run workflow", para atualizar na hora
+  workflow_dispatch:        # botão "Run workflow": recompila na hora, mesmo sem mudança
 
 permissions:
-  contents: write   # para commitar o cv.pdf
+  contents: write   # para commitar os PDFs
   pages: write      # para pedir ao GitHub Pages que publique de novo
 
 # Nunca duas execuções ao mesmo tempo: a segunda espera a primeira terminar
@@ -26,8 +29,9 @@ concurrency:
 
 env:
   PROJETO_OVERLEAF: 687e9d11b19f53046e01bd3f
-  ARQUIVO_VERSAO: .cv-versao-overleaf   # commit do Overleaf que gerou o cv.pdf atual
-  ARQUIVO_PRINCIPAL: ""                 # vazio: o passo "Baixa os arquivos" descobre sozinho
+  ARQUIVO_VERSAO: .cv-versao-overleaf   # commit do Overleaf que gerou os PDFs atuais
+  ARQUIVO_PRINCIPAL: ""                 # português; vazio: o passo "Baixa os arquivos" descobre sozinho
+  ARQUIVO_EN: cv-en.tex                 # inglês, no mesmo projeto do Overleaf
 
 jobs:
   atualizar:
@@ -56,7 +60,8 @@ jobs:
           publicada=$(cat "$ARQUIVO_VERSAO" 2>/dev/null || true)
           echo "Overleaf: $atual | publicada: ${publicada:-nenhuma}"
           echo "commit=$atual" >> "$GITHUB_OUTPUT"
-          if [ "$atual" = "$publicada" ]; then
+          # A execução manual recompila sempre; a agendada, só se o Overleaf mudou
+          if [ "$atual" = "$publicada" ] && [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then
             echo "mudou=false" >> "$GITHUB_OUTPUT"
           else
             echo "mudou=true" >> "$GITHUB_OUTPUT"
@@ -71,14 +76,15 @@ jobs:
         run: |
           git clone --depth 1 "https://git:${OVERLEAF_TOKEN}@git.overleaf.com/${PROJETO_OVERLEAF}" _overleaf
           rm -rf _overleaf/.git   # o .git guarda o endereço com o token
-          # Arquivo principal: o definido em ARQUIVO_PRINCIPAL; senão main.tex;
-          # senão o único .tex da raiz com \documentclass
+          # Arquivo principal (português): o definido em ARQUIVO_PRINCIPAL;
+          # senão main.tex; senão o único .tex da raiz com \documentclass,
+          # sem contar o arquivo em inglês
           if [ -n "$ARQUIVO_PRINCIPAL" ]; then
             principal=$ARQUIVO_PRINCIPAL
           elif [ -f _overleaf/main.tex ]; then
             principal=main.tex
           else
-            mapfile -t candidatos < <(cd _overleaf && grep -l '\\documentclass' -- *.tex 2>/dev/null)
+            mapfile -t candidatos < <(cd _overleaf && grep -l '\\documentclass' -- *.tex 2>/dev/null | grep -vxF "$ARQUIVO_EN")
             if [ "${#candidatos[@]}" -ne 1 ]; then
               echo "::error::Não achei um único arquivo principal (achei: ${candidatos[*]:-nenhum}). Preencha ARQUIVO_PRINCIPAL no topo deste arquivo."
               exit 1
@@ -87,26 +93,50 @@ jobs:
           fi
           echo "Arquivo principal: $principal"
           echo "principal=$principal" >> "$GITHUB_OUTPUT"
+          if [ -f "_overleaf/$ARQUIVO_EN" ]; then
+            echo "Versão em inglês: $ARQUIVO_EN"
+            echo "ingles=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Não há $ARQUIVO_EN no Overleaf; só o currículo em português será atualizado."
+            echo "ingles=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Compila o PDF com pdfLaTeX
+      - name: Compila o PDF em português
         if: steps.versao.outputs.mudou == 'true'
         uses: xu-cheng/latex-action@v3
         with:
           working_directory: _overleaf
           root_file: ${{ steps.projeto.outputs.principal }}
 
-      - name: Troca o cv.pdf e publica
+      - name: Compila o PDF em inglês
+        if: steps.versao.outputs.mudou == 'true' && steps.projeto.outputs.ingles == 'true'
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: _overleaf
+          root_file: ${{ env.ARQUIVO_EN }}
+
+      - name: Troca os PDFs e publica
         if: steps.versao.outputs.mudou == 'true'
         env:
           PRINCIPAL: ${{ steps.projeto.outputs.principal }}
+          INGLES: ${{ steps.projeto.outputs.ingles }}
           COMMIT_OVERLEAF: ${{ steps.versao.outputs.commit }}
           GH_TOKEN: ${{ github.token }}
         run: |
           cp "_overleaf/${PRINCIPAL%.tex}.pdf" cv.pdf
+          git add cv.pdf
+          if [ "$INGLES" = "true" ]; then
+            cp "_overleaf/${ARQUIVO_EN%.tex}.pdf" cv-en.pdf
+            git add cv-en.pdf
+          fi
           echo "$COMMIT_OVERLEAF" > "$ARQUIVO_VERSAO"
+          git add "$ARQUIVO_VERSAO"
+          if git diff --cached --quiet; then
+            echo "Os PDFs não mudaram; nada a publicar."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add cv.pdf "$ARQUIVO_VERSAO"
           git commit -m "Atualiza o currículo a partir do Overleaf"
           # Traz um push que tenha chegado durante a execução, antes de enviar
           git pull --rebase origin "$GITHUB_REF_NAME"

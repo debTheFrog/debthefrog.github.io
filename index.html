@@ -529,7 +529,7 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
       <li data-en="Spatial data">Dados espaciais</li>
     </ul>
 
-    <a class="cv" href="cv.pdf" data-en="Download resume (PDF, in Portuguese)">Baixar currículo (PDF)</a>
+    <a class="cv" href="cv.pdf" data-en-href="cv-en.pdf" data-en="Download resume (PDF)">Baixar currículo (PDF)</a>
   </aside>
 
   <!-- ===================== Coluna principal ===================== -->
@@ -724,8 +724,10 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
   });
 
   // ---- Idioma: português (o texto do HTML) ou inglês (atributos data-en) ----
+  // data-en troca o texto; data-en-label, o aria-label; data-en-alt, o alt;
+  // data-en-href, o endereço do link (o currículo em inglês é outro PDF).
   var botaoIdioma = document.getElementById('idioma');
-  var traduziveis = document.querySelectorAll('[data-en], [data-en-label], [data-en-alt]');
+  var traduziveis = document.querySelectorAll('[data-en], [data-en-label], [data-en-alt], [data-en-href]');
   var tituloPt = document.title;
   var descricao = document.querySelector('meta[name="description"]');
   var descricaoPt = descricao.content;
@@ -735,6 +737,7 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
     if (el.hasAttribute('data-en')) el.dataset.pt = el.innerHTML;
     if (el.hasAttribute('data-en-label')) el.dataset.ptLabel = el.getAttribute('aria-label');
     if (el.hasAttribute('data-en-alt')) el.dataset.ptAlt = el.getAttribute('alt');
+    if (el.hasAttribute('data-en-href')) el.dataset.ptHref = el.getAttribute('href');
   });
 
   function aplicarIdioma(idioma) {
@@ -744,6 +747,7 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
       if (el.hasAttribute('data-en')) el.innerHTML = en ? el.dataset.en : el.dataset.pt;
       if (el.hasAttribute('data-en-label')) el.setAttribute('aria-label', en ? el.dataset.enLabel : el.dataset.ptLabel);
       if (el.hasAttribute('data-en-alt')) el.setAttribute('alt', en ? el.dataset.enAlt : el.dataset.ptAlt);
+      if (el.hasAttribute('data-en-href')) el.setAttribute('href', en ? el.dataset.enHref : el.dataset.ptHref);
     });
     document.title = en ? 'Gabriel Brasil | Data analysis and statistics' : tituloPt;
     descricao.content = en
