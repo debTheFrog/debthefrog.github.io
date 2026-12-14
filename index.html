@@ -182,12 +182,28 @@
     color: var(--destaque);
   }
 
-  .cv {
-    display: inline-block;
-    margin-top: 28px;
+  /* Certificados: título (link para o PDF) e, embaixo, quem emitiu e quando */
+  .certificados {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .certificados a {
     font-size: 15px;
     font-weight: 500;
+    line-height: 1.35;
   }
+  .certificados span {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--suave);
+  }
+
+  /* Currículo: uma palavra clicável logo abaixo do cargo, no mesmo tamanho */
+  .cv { margin: 4px 0 0; font-size: 16px; }
 
   /* ---------- Coluna principal ---------- */
   .conteudo .rotulo { margin-top: 8px; }
@@ -493,6 +509,9 @@
 
     <h1>Gabriel Brasil</h1>
     <p class="cargo" data-en="Mathematics student at Unicamp">Estudante de Matemática na Unicamp</p>
+    <p class="cv"><a href="cv.pdf" data-en-href="cv-en.pdf" target="_blank" rel="noopener"
+       aria-label="Currículo em PDF (abre em nova aba)" data-en-label="Resume as a PDF (opens in a new tab)"
+       data-en="Resume">Currículo</a></p>
     <p class="local" data-en="Paulínia, SP, Brazil">Paulínia, SP, Brasil</p>
 
     <ul class="redes">
@@ -529,7 +548,23 @@ Curso Licenciatura em Matemática na Unicamp (2024–2029), com ênfase em Estat
       <li data-en="Spatial data">Dados espaciais</li>
     </ul>
 
-    <a class="cv" href="cv.pdf" data-en-href="cv-en.pdf" data-en="Download resume (PDF)">Baixar currículo (PDF)</a>
+    <!-- Certificados: o título leva ao PDF, na pasta certificados/ -->
+    <h2 class="rotulo" data-en="Certificates">Certificados</h2>
+    <ul class="certificados">
+      <li>
+        <a href="certificados/child-poverty-pued-unam.pdf" target="_blank" rel="noopener"
+           aria-label="Child Poverty and Inequalities: Advanced Online Research Methods, certificado em PDF (abre em nova aba)"
+           data-en-label="Child Poverty and Inequalities: Advanced Online Research Methods, certificate as a PDF (opens in a new tab)">Child Poverty and Inequalities: Advanced Online Research Methods</a>
+        <span data-en="PUED-UNAM and partners · Oct.–Nov. 2026">PUED-UNAM e parceiros · out.–nov. 2026</span>
+      </li>
+      <li>
+        <a href="certificados/excel-skills-for-business.pdf" target="_blank" rel="noopener"
+           aria-label="Excel Skills for Business: Essentials, certificado em PDF (abre em nova aba)"
+           data-en-label="Excel Skills for Business: Essentials, certificate as a PDF (opens in a new tab)">Excel Skills for Business: Essentials</a>
+        <span data-en="Macquarie University (Coursera) · Dec. 2026">Macquarie University · dez. 2026</span>
+      </li>
+    </ul>
+
   </aside>
 
   <!-- ===================== Coluna principal ===================== -->
